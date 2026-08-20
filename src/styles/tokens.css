@@ -1,0 +1,57 @@
+/*
+  Палитра живёт в двух состояниях: день и вечер.
+  По скроллу GSAP интерполирует переменные между ними — поэтому все цвета
+  заданы каналами (r g b), а не hex: так их можно тянуть покомпонентно.
+*/
+
+:root {
+  /* --- ДЕНЬ (стартовое состояние) --- */
+  --surface:      250 248 245;
+  --surface-2:    242 238 232;
+  --ink:           28  26  23;
+  --ink-soft:     107 101  92;
+  --accent:       166  96  60;
+  --hairline-a:   0.12;
+
+  /* --- Типографика --- */
+  --font-display: 'Cormorant Garamond', 'Times New Roman', serif;
+  --font-text:    'Onest', -apple-system, 'Segoe UI', sans-serif;
+
+  --step--1: clamp(0.78rem, 0.75rem + 0.15vw, 0.86rem);
+  --step-0:  clamp(0.95rem, 0.9rem  + 0.25vw, 1.06rem);
+  --step-1:  clamp(1.2rem,  1.1rem  + 0.5vw,  1.5rem);
+  --step-2:  clamp(1.6rem,  1.35rem + 1.2vw,  2.4rem);
+  --step-3:  clamp(2.2rem,  1.6rem  + 3vw,    4rem);
+  --step-4:  clamp(3rem,    1.8rem  + 6vw,    7.5rem);
+  --step-5:  clamp(3.6rem,  1.6rem  + 9vw,   11rem);
+
+  /* --- Ритм --- */
+  --gutter: clamp(1.25rem, 0.8rem + 2.2vw, 4rem);
+  --measure: 34ch;
+  --rule: 1px;
+
+  /* --- Движение --- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-io:  cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* --- Производные (не трогать напрямую) --- */
+  --c-surface:   rgb(var(--surface));
+  --c-surface-2: rgb(var(--surface-2));
+  --c-ink:       rgb(var(--ink));
+  --c-ink-soft:  rgb(var(--ink-soft));
+  --c-accent:    rgb(var(--accent));
+  --c-hairline:  rgb(var(--ink) / var(--hairline-a));
+}
+
+/*
+  Вечер. Не медиазапрос — целевые значения, к которым едет скролл.
+  Читаются из JS через getComputedStyle на служебном элементе.
+*/
+.theme-target-evening {
+  --surface:      14  13  12;
+  --surface-2:    22  20  19;
+  --ink:         237 232 223;
+  --ink-soft:    148 140 128;
+  --accent:      197 139  92;
+  --hairline-a:  0.16;
+}

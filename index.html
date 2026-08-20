@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Обои — демо</title>
+  <meta name="description" content="Демонстрационный лендинг магазина обоев." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Onest:wght@300;400;500&display=swap"
+    rel="stylesheet" />
+</head>
+
+<body>
+  <!-- Заставка для узких экранов: мобильную режиссуру не делаем сознательно -->
+  <div class="narrow-guard" aria-hidden="true">
+    <div class="narrow-guard__mark" data-brand-mark>НАЗВАНИЕ</div>
+    <p class="narrow-guard__text">
+      Здесь живёт большая сцена.<br />Откройте с компьютера.
+    </p>
+  </div>
+
+  <!-- Прелоадер -->
+  <div class="preloader" data-preloader>
+    <div class="preloader__mark" data-brand-mark>НАЗВАНИЕ</div>
+    <div class="preloader__bar"><div class="preloader__fill" data-preloader-fill></div></div>
+    <div class="preloader__count" data-preloader-count>0</div>
+  </div>
+
+  <div class="cursor" data-cursor aria-hidden="true"></div>
+
+  <!-- Canvas 3D-сцены: фиксирован, включается только на время актов 1–4 -->
+  <canvas class="stage-canvas" data-stage-canvas aria-hidden="true"></canvas>
+  <!-- Виньетка поверх сцены: собирает взгляд к центру кадра.
+       Живёт в CSS, а не в постобработке — композер ради одного затемнения
+       по краям тянул бы за собой лишний проход рендера -->
+  <div class="stage-vignette" aria-hidden="true"></div>
+
+  <header class="masthead">
+    <a class="brand" href="#top" data-brand>
+      <span class="brand__mark" data-brand-mark>НАЗВАНИЕ</span>
+      <span class="brand__caption" data-brand-caption>обои · Город</span>
+    </a>
+    <a class="masthead__cta" href="#showroom">В шоурум</a>
+  </header>
+
+  <main class="shell" id="top">
+
+    <!-- ── Акт 0. Заявление ───────────────────────────────── -->
+    <section class="act wrap statement">
+      <p class="eyebrow">Итальянские коллекции</p>
+      <h1 class="display statement__title">
+        Стена — самый большой предмет в доме.<br />
+        И самый <em>забытый</em>.
+      </h1>
+      <p class="lede">
+        Её замечают последней, а видят каждый день. Мы шесть лет занимаемся
+        только ей.
+      </p>
+      <div class="statement__foot">
+        <span class="scroll-hint">Листайте</span>
+        <span class="eyebrow" data-brand-city>Город</span>
+      </div>
+    </section>
+
+    <!-- ── Акты 1–4. Сцена ────────────────────────────────── -->
+    <section class="stage" data-stage>
+      <!-- временная заглушка, уйдёт с приходом 3D в Phase 3 -->
+      <div class="stage__placeholder" data-stage-placeholder>здесь будет сцена</div>
+
+      <!-- Акт 1 длинный: раскатка шести полос идёт весь его отрезок -->
+      <div class="stage__act stage__act--left stage__act--long wrap" data-act="1">
+        <div class="stage__caption">
+          <p class="eyebrow">Акт 1</p>
+          <h2 class="stage__title">Комната ждала этого рулона</h2>
+        </div>
+      </div>
+
+      <div class="stage__act stage__act--right wrap" data-act="2">
+        <div class="stage__caption">
+          <p class="eyebrow">Акт 2</p>
+          <h2 class="stage__title">Одна стена. Четыре характера</h2>
+        </div>
+      </div>
+
+      <div class="stage__act stage__act--left wrap" data-act="3">
+        <div class="stage__caption">
+          <p class="eyebrow">Акт 3</p>
+          <h2 class="stage__title">
+            А когда садится солнце —<br />становится видно, за что платят
+          </h2>
+        </div>
+      </div>
+
+      <div class="stage__act stage__act--right wrap" data-act="4">
+        <div class="stage__caption">
+          <p class="eyebrow">Акт 4</p>
+          <h2 class="stage__title">Это надо трогать руками</h2>
+          <!-- Карточка коллекции: в макро-кадре половина экрана — тёмная
+               стена, и ей нужно имя. Заполняется из site.config -->
+          <div class="plate" data-final-collection></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Акт 5. Коллекции ───────────────────────────────── -->
+    <section class="act wrap">
+      <p class="eyebrow">Коллекции</p>
+      <div class="collections" data-collections style="margin-top: 3rem"></div>
+    </section>
+
+    <!-- ── Акт 6. Шоурум ──────────────────────────────────── -->
+    <section class="act wrap" id="showroom">
+      <div class="showroom">
+        <div>
+          <p class="eyebrow">Шоурум</p>
+          <h2 class="showroom__title" style="margin-top: 1.5rem">
+            На экране этого не передать
+          </h2>
+          <p class="lede" style="margin-top: 1.5rem">
+            Тиснение, шёлк, металлик — всё это видно только вживую и под
+            правильным светом. Приезжайте, у нас <span data-samples>300</span>
+            образцов в зале, и трогать можно всё.
+          </p>
+          <div class="actions" data-actions></div>
+        </div>
+        <div class="facts" data-facts></div>
+      </div>
+    </section>
+
+    <footer class="wrap colophon">
+      <span data-brand-caption>обои · Город</span>
+      <span>Демонстрационный макет</span>
+    </footer>
+  </main>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+/* ---------- Прелоадер ---------- */
+
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-content: center;
+  gap: 2.5rem;
+  background: var(--c-surface);
+  transition: opacity 900ms var(--ease-io), visibility 900ms;
+}
+
+.preloader[data-done='true'] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.preloader__mark {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 300;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  text-align: center;
+}
+
+.preloader__bar {
+  width: min(18rem, 60vw);
+  height: var(--rule);
+  background: var(--c-hairline);
+  position: relative;
+  overflow: hidden;
+}
+
+.preloader__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--c-ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 400ms var(--ease-out);
+}
+
+.preloader__count {
+  font-size: var(--step--1);
+  letter-spacing: 0.2em;
+  color: var(--c-ink-soft);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Курсор ---------- */
+/* Сдержанный: точка без магнитных эффектов. На чужом трекпаде
+   любое «залипание» читается как тормоза, поэтому только translate. */
+
+@media (hover: hover) and (pointer: fine) {
+  .cursor-on, .cursor-on * { cursor: none; }
+
+  .cursor {
+    position: fixed;
+    top: 0; left: 0;
+    z-index: 90;
+    width: 8px; height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    background: var(--c-ink);
+    pointer-events: none;
+    will-change: transform;
+    transition: width 260ms var(--ease-out), height 260ms var(--ease-out),
+                margin 260ms var(--ease-out), opacity 260ms var(--ease-out),
+                background-color 260ms var(--ease-out);
+  }
+
+  .cursor[data-hot='true'] {
+    width: 44px; height: 44px;
+    margin: -22px 0 0 -22px;
+    background: rgb(var(--accent) / 0.18);
+  }
+
+  .cursor[data-idle='true'] { opacity: 0; }
+}
+
+@media not all and (hover: hover) {
+  .cursor { display: none; }
+}
+
+/* ---------- Заглушка узкого экрана ---------- */
+/* Мобильную режиссуру не делаем сознательно. Вместо сломанного
+   горизонтального кадра — аккуратная заставка. */
+
+.narrow-guard {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  place-content: center;
+  gap: 2rem;
+  padding: var(--gutter);
+  text-align: center;
+  background: rgb(14 13 12);
+  color: rgb(237 232 223);
+}
+
+.narrow-guard__mark {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 300;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+}
+
+.narrow-guard__text {
+  max-width: 26ch;
+  margin-inline: auto;
+  color: rgb(148 140 128);
+  line-height: 1.5;
+}
+
+@media (max-width: 47.99rem) {
+  .narrow-guard { display: grid; }
+  body { overflow: hidden; }
+}
+
+/* ---------- Панель отладки ---------- */
+/* Открывается клавишей D. Нужна, чтобы подбирать свет руками,
+   а не через переписку. Кнопка копирует значения в буфер. */
+
+.debug {
+  position: fixed;
+  top: 0; right: 0;
+  z-index: 120;
+  width: 20rem;
+  max-height: 100svh;
+  overflow-y: auto;
+  padding: 1rem 1.1rem 1.4rem;
+  background: rgb(16 15 14 / 0.94);
+  color: rgb(232 228 220);
+  font: 400 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  transform: translateX(100%);
+  transition: transform 320ms var(--ease-out);
+  backdrop-filter: blur(8px);
+}
+
+.debug--open { transform: none; }
+
+.debug__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 0.7rem;
+  margin-bottom: 0.7rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.14);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.debug__head span { opacity: 0.45; }
+
+.debug__row {
+  display: block;
+  margin-bottom: 0.65rem;
+}
+
+.debug__row span {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  opacity: 0.75;
+  margin-bottom: 0.2rem;
+}
+
+.debug__row i {
+  font-style: normal;
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+
+.debug__row input[type='range'] {
+  width: 100%;
+  accent-color: #c7a468;
+}
+
+.debug__row input[type='color'] {
+  width: 100%;
+  height: 1.6rem;
+  background: none;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  padding: 0;
+}
+
+.debug__row--wide {
+  padding-bottom: 0.7rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.14);
+}
+
+.debug__copy {
+  width: 100%;
+  margin-top: 0.6rem;
+  padding: 0.6rem;
+  font: inherit;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgb(16 15 14);
+  background: #c7a468;
+  border: 0;
+  cursor: pointer;
+}
+
+.debug__note {
+  margin-top: 0.5rem;
+  min-height: 1.2em;
+  opacity: 0.6;
+  word-break: break-all;
+}
+
+.debug__check {
+  display: flex !important;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.debug__check input { accent-color: #c7a468; }
+.debug__check span { margin: 0 !important; opacity: 0.85; }
+
+.debug__shot {
+  margin: 0.4rem 0 0.2rem;
+  padding: 0.5rem 0.6rem;
+  background: rgb(255 255 255 / 0.06);
+  font: inherit;
+  white-space: pre;
+  line-height: 1.6;
+  opacity: 0.8;
+}
+
+/* В режиме облёта панель не перехватывает мышь у сцены */
+.debug--freecam { pointer-events: none; }
+.debug--freecam input,
+.debug--freecam button { pointer-events: auto; }

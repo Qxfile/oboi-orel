@@ -1,0 +1,2 @@
+Основа: ambientCG Wallpaper001A (CC0).
+Орнамент: сгенерирован scripts/ornaments.ts.

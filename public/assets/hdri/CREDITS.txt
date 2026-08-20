@@ -1,0 +1,8 @@
+HDRI: Poly Haven (CC0)
+  day.hdr     — Kloofendal 48d Partly Cloudy (Pure Sky), 1k
+  evening.hdr — Venice Sunset, 1k
+  https://polyhaven.com/
+
+Текстура основы: ambientCG (CC0)
+  Wallpaper001A, 2K-JPG
+  https://ambientcg.com/

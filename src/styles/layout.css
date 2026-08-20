@@ -1,0 +1,374 @@
+/* ---------- Каркас страницы ---------- */
+
+.shell {
+  position: relative;
+  z-index: 1;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 88rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.act {
+  position: relative;
+  padding-block: clamp(6rem, 12vh, 12rem);
+}
+
+/* ---------- Шапка ---------- */
+
+.masthead {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(1rem, 2.5vh, 1.75rem) var(--gutter);
+  mix-blend-mode: normal;
+  pointer-events: none;
+}
+
+.masthead > * { pointer-events: auto; }
+
+/* Локап бренда: рамка + разрядка + подпись.
+   Задача — чтобы место под название выглядело сделанным, а не забытым. */
+.brand {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3em;
+  line-height: 1;
+}
+
+.brand__mark {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  padding: 0.42em 0.75em 0.34em;
+  border: var(--rule) solid var(--c-hairline);
+}
+
+.brand__caption {
+  font-size: 0.62rem;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  text-transform: uppercase;
+  color: var(--c-ink-soft);
+}
+
+.brand[data-placeholder='true'] .brand__mark {
+  border-style: dashed;
+}
+
+.masthead__cta {
+  font-size: var(--step--1);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-ink-soft);
+  border-bottom: var(--rule) solid var(--c-hairline);
+  padding-bottom: 0.25em;
+  transition: color 240ms var(--ease-out), border-color 240ms var(--ease-out);
+}
+
+.masthead__cta:hover {
+  color: var(--c-accent);
+  border-color: var(--c-accent);
+}
+
+/* ---------- Акт 0: заявление ---------- */
+
+.statement {
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  gap: clamp(1.5rem, 4vh, 3rem);
+}
+
+.statement__title {
+  font-size: var(--step-4);
+  max-width: 16ch;
+}
+
+.statement__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.5rem;
+  border-top: var(--rule) solid var(--c-hairline);
+}
+
+.scroll-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  font-size: var(--step--1);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-ink-soft);
+}
+
+.scroll-hint::after {
+  content: '';
+  width: 3.5rem;
+  height: var(--rule);
+  background: currentColor;
+  transform-origin: left;
+  animation: hint 2.6s var(--ease-io) infinite;
+}
+
+@keyframes hint {
+  0%, 100% { transform: scaleX(0.25); opacity: 0.4; }
+  50%      { transform: scaleX(1);    opacity: 1; }
+}
+
+/* ---------- Сцена: акты 1-4 ---------- */
+
+/* Canvas живёт под контентом и включается только на время сцены */
+.stage-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 600ms var(--ease-io);
+}
+
+.stage-canvas[data-active='true'] { opacity: 1; }
+
+/* Виньетка включается вместе с canvas: на HTML-актах она не нужна */
+.stage-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 600ms var(--ease-io);
+  background: radial-gradient(
+    118% 88% at 50% 44%,
+    rgb(0 0 0 / 0) 42%,
+    rgb(0 0 0 / 0.1) 72%,
+    rgb(0 0 0 / 0.3) 100%
+  );
+}
+
+.stage-canvas[data-active='true'] ~ .stage-vignette { opacity: 1; }
+
+/* Высокий контейнер — он и есть длина сцены в скролле */
+.stage {
+  position: relative;
+  z-index: 2;
+}
+
+.stage__act {
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  pointer-events: none;
+}
+
+.stage__caption {
+  max-width: 30ch;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.stage__act--left  .stage__caption { justify-self: start; }
+.stage__act--right .stage__caption { justify-self: end; text-align: right; }
+
+/* Акт 1 длиннее остальных втрое. Причина не декоративная: раскатка шести
+   полос — самое длинное событие сцены, и на одном экране она проскакивает
+   так, что зритель не успевает понять, что произошло.
+   ВАЖНО: высота связана с картой прогресса в src/scene/index.ts
+   (PASTE_FROM/PASTE_TO, CAM_KEYS, закат). Менять только вместе. */
+.stage__act--long {
+  display: block;
+  min-height: 320svh;
+}
+
+/* Заголовок держится в кадре всю раскатку, а не проезжает мимо на первом
+   же экране */
+.stage__act--long .stage__caption {
+  position: sticky;
+  top: 46svh;
+  margin-right: auto;
+}
+
+/* Карточка коллекции в макро-акте */
+.plate {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 1.4rem;
+  padding-top: 1.1rem;
+  border-top: var(--rule) solid var(--c-hairline);
+}
+
+.plate__origin {
+  font-size: var(--step--1);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+}
+
+.plate__name {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 300;
+  line-height: 1;
+}
+
+.plate__character {
+  font-size: var(--step--1);
+  color: var(--c-ink-soft);
+  max-width: 26ch;
+}
+
+/* В правом акте карточка прижимается к тексту, а не тянется на всю ширину */
+.stage__act--right .plate__character { justify-self: end; }
+
+.stage__title {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 300;
+  line-height: 1.1;
+}
+
+/* Заглушка на время Phase 1 — покажет ритм скролла до появления 3D */
+.stage__placeholder {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: grid;
+  place-content: center;
+  font-size: var(--step--1);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--c-ink-soft);
+  background: var(--c-surface-2);
+}
+
+/* ---------- Акт 5: коллекции ---------- */
+
+.collections {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4rem);
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+
+.collection {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 1.25rem;
+  border-top: var(--rule) solid var(--c-hairline);
+}
+
+.collection__name {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 300;
+}
+
+.collection__origin {
+  font-size: var(--step--1);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+}
+
+.collection__character {
+  color: var(--c-ink-soft);
+  max-width: 26ch;
+}
+
+/* ---------- Акт 6: шоурум ---------- */
+
+.showroom {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 5rem);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: start;
+}
+
+@media (max-width: 60rem) {
+  .showroom { grid-template-columns: 1fr; }
+}
+
+.showroom__title {
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  font-weight: 300;
+  line-height: 1.05;
+  max-width: 14ch;
+}
+
+.facts {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 1rem;
+  padding-bottom: 1.15rem;
+  border-bottom: var(--rule) solid var(--c-hairline);
+}
+
+.fact__key {
+  font-size: var(--step--1);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-ink-soft);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-top: 2rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.95em 1.6em;
+  font-size: var(--step--1);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: var(--rule) solid var(--c-hairline);
+  transition: background-color 300ms var(--ease-out),
+              color 300ms var(--ease-out),
+              border-color 300ms var(--ease-out);
+}
+
+.btn--primary {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: rgb(var(--surface));
+}
+
+.btn--primary:hover { filter: brightness(1.08); }
+
+.btn--ghost:hover {
+  border-color: var(--c-ink);
+  color: var(--c-ink);
+}
+
+.colophon {
+  padding-block: 3rem 4rem;
+  font-size: var(--step--1);
+  color: var(--c-ink-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: space-between;
+  border-top: var(--rule) solid var(--c-hairline);
+}
