@@ -172,7 +172,7 @@ export function createLighting(
   const rgbe = new RGBELoader(manager)
   const ready = Promise.all([
     new Promise<void>((res) =>
-      rgbe.load('/assets/hdri/day.hdr', (tx) => {
+      rgbe.load(`${import.meta.env.BASE_URL}assets/hdri/day.hdr`, (tx) => {
         dayEnv = pmrem.fromEquirectangular(tx).texture
         tx.dispose()
         scene.environment = dayEnv
@@ -185,7 +185,7 @@ export function createLighting(
       }),
     ),
     new Promise<void>((res) =>
-      rgbe.load('/assets/hdri/evening.hdr', (tx) => {
+      rgbe.load(`${import.meta.env.BASE_URL}assets/hdri/evening.hdr`, (tx) => {
         eveningEnv = pmrem.fromEquirectangular(tx).texture
         tx.dispose()
         res()

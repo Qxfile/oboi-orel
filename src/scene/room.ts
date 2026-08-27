@@ -215,7 +215,7 @@ export function buildRoom(manager: THREE.LoadingManager): Room {
   // дома не игрушечные и не великанские.
   const VISTA_R = 14
   const VISTA_H = 14.95
-  const vistaTex = loadTex(manager, '/assets/vista/view.webp', true)
+  const vistaTex = loadTex(manager, `${import.meta.env.BASE_URL}assets/vista/view.webp`, true)
   // Изнутри дуги развёртка идёт справа налево — разворачиваем по U,
   // иначе парк оказывается зеркальным
   vistaTex.repeat.x = -1
@@ -314,9 +314,9 @@ export function buildRoom(manager: THREE.LoadingManager): Room {
   // Кладётся под кресло: разбивает большое пятно паркета и связывает
   // мебель в группу. Без него кресло с торшером стоят по пустому полу
   const rugMat = new THREE.MeshStandardMaterial({
-    map: loadTex(manager, '/assets/carpet/albedo.webp', true),
-    normalMap: loadTex(manager, '/assets/carpet/normal.webp'),
-    roughnessMap: loadTex(manager, '/assets/carpet/roughness.webp'),
+    map: loadTex(manager, `${import.meta.env.BASE_URL}assets/carpet/albedo.webp`, true),
+    normalMap: loadTex(manager, `${import.meta.env.BASE_URL}assets/carpet/normal.webp`),
+    roughnessMap: loadTex(manager, `${import.meta.env.BASE_URL}assets/carpet/roughness.webp`),
     roughness: 1,
     metalness: 0,
   })
@@ -342,7 +342,7 @@ export function buildRoom(manager: THREE.LoadingManager): Room {
   // и мебель обязана быть фоном, а не предметом разглядывания.
   const gltf = new GLTFLoader(manager)
 
-  loadProp(gltf, group, '/assets/models/modern_arm_chair_01/modern_arm_chair_01_1k.gltf', {
+  loadProp(gltf, group, `${import.meta.env.BASE_URL}assets/models/modern_arm_chair_01/modern_arm_chair_01_1k.gltf`, {
     x: -1.35,
     z: -0.55,
     rotY: Math.PI * 0.72,
@@ -351,14 +351,14 @@ export function buildRoom(manager: THREE.LoadingManager): Room {
   loadProp(
     gltf,
     group,
-    '/assets/models/coffee_table_round_01/coffee_table_round_01_1k.gltf',
+    `${import.meta.env.BASE_URL}assets/models/coffee_table_round_01/coffee_table_round_01_1k.gltf`,
     { x: 0.15, z: -0.15, rotY: 0.4, height: 0.45 },
   )
 
   loadProp(
     gltf,
     group,
-    '/assets/models/potted_plant_04/potted_plant_04_1k.gltf',
+    `${import.meta.env.BASE_URL}assets/models/potted_plant_04/potted_plant_04_1k.gltf`,
     { x: 2.45, z: -2.45, rotY: -0.6, height: 1.05 },
   )
 
@@ -432,7 +432,7 @@ function makeCurtainMaterial(
   manager: THREE.LoadingManager,
 ): THREE.MeshStandardMaterial {
   const tex = (name: string, srgb = false) => {
-    const t = loadTex(manager, `/assets/fabric/${name}.webp`, srgb)
+    const t = loadTex(manager, `${import.meta.env.BASE_URL}assets/fabric/${name}.webp`, srgb)
     t.repeat.set(2, 6)
     return t
   }

@@ -1,6 +1,8 @@
 import { defineConfig } from 'vite'
 
 export default defineConfig({
+  // relative base: works at domain root AND at GitHub Pages subpath /<repo>/
+  base: './',
   server: { host: true, open: true },
   build: {
     target: 'es2022',
