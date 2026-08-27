@@ -85,43 +85,6 @@
   .cursor { display: none; }
 }
 
-/* ---------- Заглушка узкого экрана ---------- */
-/* Мобильную режиссуру не делаем сознательно. Вместо сломанного
-   горизонтального кадра — аккуратная заставка. */
-
-.narrow-guard {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: none;
-  place-content: center;
-  gap: 2rem;
-  padding: var(--gutter);
-  text-align: center;
-  background: rgb(14 13 12);
-  color: rgb(237 232 223);
-}
-
-.narrow-guard__mark {
-  font-family: var(--font-display);
-  font-size: var(--step-2);
-  font-weight: 300;
-  letter-spacing: 0.24em;
-  text-indent: 0.24em;
-}
-
-.narrow-guard__text {
-  max-width: 26ch;
-  margin-inline: auto;
-  color: rgb(148 140 128);
-  line-height: 1.5;
-}
-
-@media (max-width: 47.99rem) {
-  .narrow-guard { display: grid; }
-  body { overflow: hidden; }
-}
-
 /* ---------- Панель отладки ---------- */
 /* Открывается клавишей D. Нужна, чтобы подбирать свет руками,
    а не через переписку. Кнопка копирует значения в буфер. */

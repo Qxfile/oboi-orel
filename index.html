@@ -14,14 +14,6 @@
 </head>
 
 <body>
-  <!-- Заставка для узких экранов: мобильную режиссуру не делаем сознательно -->
-  <div class="narrow-guard" aria-hidden="true">
-    <div class="narrow-guard__mark" data-brand-mark>НАЗВАНИЕ</div>
-    <p class="narrow-guard__text">
-      Здесь живёт большая сцена.<br />Откройте с компьютера.
-    </p>
-  </div>
-
   <!-- Прелоадер -->
   <div class="preloader" data-preloader>
     <div class="preloader__mark" data-brand-mark>НАЗВАНИЕ</div>
@@ -67,8 +59,14 @@
 
     <!-- ── Акты 1–4. Сцена ────────────────────────────────── -->
     <section class="stage" data-stage>
-      <!-- временная заглушка, уйдёт с приходом 3D в Phase 3 -->
-      <div class="stage__placeholder" data-stage-placeholder>здесь будет сцена</div>
+      <!-- Место сцены, пока грузятся её ассеты. Прелоадер уходит по
+           готовности шрифтов, дальше 3D едет фоном — и если долистали
+           сюда раньше времени, экран не должен быть пустым -->
+      <div class="stage__placeholder" data-stage-placeholder>
+        <span class="stage__wait">комната собирается</span>
+        <span class="stage__gauge" data-scene-gauge></span>
+        <span class="stage__still-caption">комната · один кадр</span>
+      </div>
 
       <!-- Акт 1 длинный: раскатка шести полос идёт весь его отрезок -->
       <div class="stage__act stage__act--left stage__act--long wrap" data-act="1">

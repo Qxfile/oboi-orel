@@ -131,10 +131,21 @@
 
 /* ---------- Сцена: акты 1-4 ---------- */
 
-/* Canvas живёт под контентом и включается только на время сцены */
+/* Canvas живёт под контентом и включается только на время сцены.
+
+   Высота — 100lvh, а не inset:0. Это про мобильный браузер: его адресная
+   строка схлопывается при скролле вниз и разворачивается при скролле
+   вверх. Привязка к БОЛЬШОМУ вьюпорту делает бокс canvas неизменным,
+   и он совпадает с размером буфера рендера, который тоже заморожен
+   (core/viewport.ts). Иначе картинка растягивалась бы всю дорогу.
+   Цена: при развёрнутой панели низ кадра уходит под неё примерно
+   на 60 px — поэтому подписи актов в портрете стоят выше этой зоны. */
 .stage-canvas {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100lvh;
   z-index: 0;
   opacity: 0;
   pointer-events: none;
@@ -146,7 +157,10 @@
 /* Виньетка включается вместе с canvas: на HTML-актах она не нужна */
 .stage-vignette {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100lvh;
   z-index: 0;
   opacity: 0;
   pointer-events: none;
@@ -167,12 +181,25 @@
   z-index: 2;
 }
 
+/* Высоты актов приходят из core/timeline.ts переменными: там же лежит
+   партитура, и там же считаются доли прогресса. Значения ниже —
+   ландшафтные, они стоят запасными, чтобы страница была верной ещё
+   до выполнения JS. */
 .stage__act {
-  min-height: 100svh;
   display: grid;
   align-content: center;
   pointer-events: none;
 }
+
+/* Акт 1 длиннее остальных втрое: раскатка шести полос — самое длинное
+   событие сцены, и на одном экране она проскакивает так, что зритель
+   не успевает понять, что произошло. В портрете длиннее ещё и акт 2 —
+   там камера едет вдоль стены, потому что масштаба «одна стена» в узком
+   кадре взять больше неоткуда. */
+.stage__act[data-act='1'] { min-height: var(--act-1, 320svh); display: block; }
+.stage__act[data-act='2'] { min-height: var(--act-2, 100svh); }
+.stage__act[data-act='3'] { min-height: var(--act-3, 100svh); }
+.stage__act[data-act='4'] { min-height: var(--act-4, 100svh); }
 
 .stage__caption {
   max-width: 30ch;
@@ -183,22 +210,81 @@
 .stage__act--left  .stage__caption { justify-self: start; }
 .stage__act--right .stage__caption { justify-self: end; text-align: right; }
 
-/* Акт 1 длиннее остальных втрое. Причина не декоративная: раскатка шести
-   полос — самое длинное событие сцены, и на одном экране она проскакивает
-   так, что зритель не успевает понять, что произошло.
-   ВАЖНО: высота связана с картой прогресса в src/scene/index.ts
-   (PASTE_FROM/PASTE_TO, CAM_KEYS, закат). Менять только вместе. */
-.stage__act--long {
-  display: block;
-  min-height: 320svh;
-}
-
 /* Заголовок держится в кадре всю раскатку, а не проезжает мимо на первом
    же экране */
 .stage__act--long .stage__caption {
   position: sticky;
   top: 46svh;
   margin-right: auto;
+}
+
+/* ---------- Портрет: подписи актов субтитрами ---------- */
+/*
+   На ландшафтном кадре подписи стоят в левой и правой третях — там,
+   где комната тёмная и пустая. В портрете левой и правой трети
+   не существует: кадр узкий, и подпись легла бы прямо на обои,
+   то есть на товар.
+
+   Поэтому в портрете они уезжают в нижнюю треть единым блоком под
+   градиентом — приём из кино. Верх кадра остаётся чистым под стену.
+
+   СЛЕДСТВИЕ ДЛЯ КАМЕРЫ: низ каждого портретного кадра обязан быть
+   спокойным (пол, полумрак). Это ограничение при подборе CAM_KEYS,
+   а не пожелание.
+
+   Отступ снизу с запасом: при развёрнутой адресной строке низ кадра
+   уходит под неё примерно на 60 px, и подпись не должна попадать
+   в эту зону. */
+@media (aspect-ratio < 1/1) {
+  .stage__act {
+    align-content: end;
+    padding-bottom: clamp(4rem, 15svh, 8rem);
+  }
+
+  .stage__act .stage__caption {
+    justify-self: start;
+    text-align: left;
+    max-width: 26ch;
+  }
+
+  /* Подпись акта 1 держится у нижнего края всю раскатку. На ландшафте
+     она липнет к середине экрана — там для неё есть место сбоку,
+     здесь нет */
+  .stage__act--long .stage__caption {
+    position: sticky;
+    top: auto;
+    bottom: clamp(4rem, 15svh, 8rem);
+  }
+
+  /* Подложка под субтитрами: без неё светлый текст на светлых обоях
+     днём и тёмный на тёмных вечером пропадают. Виньетка и так включена
+     ровно на время сцены, поэтому градиент добавляется к ней, а не
+     отдельным элементом */
+  .stage-vignette {
+    background:
+      linear-gradient(
+        to top,
+        rgb(0 0 0 / 0.55) 0%,
+        rgb(0 0 0 / 0.28) 22%,
+        rgb(0 0 0 / 0) 46%
+      ),
+      radial-gradient(
+        118% 88% at 50% 44%,
+        rgb(0 0 0 / 0) 42%,
+        rgb(0 0 0 / 0.1) 72%,
+        rgb(0 0 0 / 0.3) 100%
+      );
+  }
+
+  /* Текст сцены живёт поверх затемнения, поэтому он всегда светлый —
+     палитра дня сделала бы его тёмным на тёмном */
+  .stage__act .stage__title,
+  .stage__act .eyebrow,
+  .stage__act .plate {
+    color: rgb(237 232 223);
+  }
+
+  .stage__act .eyebrow { color: rgb(190 182 170); }
 }
 
 /* Карточка коллекции в макро-акте */
@@ -240,18 +326,107 @@
   line-height: 1.1;
 }
 
-/* Заглушка на время Phase 1 — покажет ритм скролла до появления 3D */
+/* Место сцены, пока она грузится.
+
+   Раньше прелоадер держал ВЕСЬ сайт, пока не догрузятся все 17 МБ,
+   и заглушка была рудиментом. Теперь прелоадер уходит по готовности
+   шрифтов, ассеты едут фоном — и заглушка снова нужна: на случай,
+   когда человек долистал до сцены раньше, чем она собралась. Пустой
+   экран в этом месте читался бы как поломка. */
 .stage__placeholder {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100lvh;
   z-index: -1;
   display: grid;
   place-content: center;
+  gap: 1.4rem;
+  justify-items: center;
   font-size: var(--step--1);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--c-ink-soft);
   background: var(--c-surface-2);
+}
+
+.stage__gauge {
+  width: min(12rem, 40vw);
+  height: var(--rule);
+  background: var(--c-hairline);
+  overflow: hidden;
+}
+
+.stage__gauge::after {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--c-ink-soft);
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+  transition: transform 400ms var(--ease-out);
+}
+
+/* ---------- Фолбэк: сцены нет ---------- */
+/*
+   Включается, когда WebGL недоступен или контекст потерян (мобильная
+   система забрала GPU-память под другое приложение — на телефоне это
+   штатное событие, а не авария).
+
+   Полной статичной версии сознательно нет: это была бы третья версия
+   сайта в поддержке после ландшафтной и портретной. Вместо неё сцена
+   схлопывается в четыре обычных экрана с одним кадром за ними — текст
+   актов остаётся на месте и продолжает работать.
+
+   Кадр подставляется переменной --still. Снять его может только тот,
+   у кого есть рендер, то есть пользователь: скриншот сцены → в
+   public/assets/fallback/room.webp → раскомментировать строку в tokens.css.
+   Без кадра фолбэк показывает ровный тон — не красиво, но и не сломано. */
+
+:root[data-fallback='true'] .stage__act,
+:root[data-fallback='true'] .stage__act--long {
+  min-height: 100svh;
+}
+
+:root[data-fallback='true'] .stage__act--long .stage__caption {
+  position: static;
+}
+
+:root[data-fallback='true'] .stage__placeholder {
+  z-index: 0;
+  background-image: var(--still, none);
+  background-size: cover;
+  background-position: center;
+}
+
+/* Затемнение под текстом: поверх кадра подписи актов иначе не читаются
+   ни днём, ни вечером */
+:root[data-fallback='true'] .stage__placeholder::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0.6) 0%,
+    rgb(0 0 0 / 0.25) 30%,
+    rgb(0 0 0 / 0) 60%
+  );
+}
+
+:root[data-fallback='true'] .stage__wait,
+:root[data-fallback='true'] .stage__gauge {
+  display: none;
+}
+
+.stage__still-caption { display: none; }
+
+:root[data-fallback='true'] .stage__still-caption {
+  display: block;
+  position: absolute;
+  top: var(--gutter);
+  left: var(--gutter);
+  z-index: 1;
 }
 
 /* ---------- Акт 5: коллекции ---------- */
@@ -371,4 +546,36 @@
   gap: 1rem;
   justify-content: space-between;
   border-top: var(--rule) solid var(--c-hairline);
+}
+
+/* ---------- Узкий экран ---------- */
+/*
+   Фактурная шкала (tokens.css) на телефоне уже отработала — здесь только
+   то, что от неё не зависит: локап бренда и двухколоночные пары фактов.
+   Локап «рамка + разрядка + подпись» на 390 px вместе с ссылкой в шоурум
+   не помещался в строку и переносился, а перенесённая шапка читается
+   как ошибка вёрстки. */
+@media (max-width: 30rem) {
+  .brand { align-items: start; }
+
+  .brand__mark {
+    font-size: 1rem;
+    letter-spacing: 0.18em;
+    text-indent: 0.18em;
+    padding: 0.4em 0.6em 0.32em;
+  }
+
+  .brand__caption {
+    font-size: 0.55rem;
+    letter-spacing: 0.22em;
+    text-indent: 0.22em;
+  }
+
+  .masthead__cta { font-size: 0.72rem; }
+
+  /* Ключ и значение в столбик: 9rem под ключ съедали половину строки */
+  .fact {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
 }

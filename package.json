@@ -12,7 +12,8 @@
     "carpet": "tsx scripts/build-carpet.ts",
     "models": "tsx scripts/fetch-models.ts",
     "fabric": "tsx scripts/build-fabric.ts",
-    "vista": "tsx scripts/build-vista.ts"
+    "vista": "tsx scripts/build-vista.ts",
+    "mobile": "tsx scripts/build-mobile.ts"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",

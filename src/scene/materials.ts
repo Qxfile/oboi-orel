@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { site } from '../site.config'
+import { asset } from '../core/assets'
 
 /**
  * Физический размер тайла обоев по умолчанию, метры.
@@ -24,7 +25,7 @@ export function loadWallpaper(
   id: string,
   manager: THREE.LoadingManager,
 ): WallpaperMaterial {
-  const dir = `${import.meta.env.BASE_URL}assets/wallpaper/${id}`
+  const dir = asset(`wallpaper/${id}`)
   const collection = site.collections.find((c) => c.id === id)
   const tileM =
     collection && collection.repeatCm > 0
@@ -89,7 +90,7 @@ export function loadPlasterMaps(manager: THREE.LoadingManager): {
   roughnessMap: THREE.Texture
 } {
   const load = (name: string) => {
-    const t = new THREE.TextureLoader(manager).load(`${import.meta.env.BASE_URL}assets/plaster/${name}.webp`)
+    const t = new THREE.TextureLoader(manager).load(asset(`plaster/${name}.webp`))
     t.wrapS = t.wrapT = THREE.RepeatWrapping
     t.anisotropy = 16
     return t
@@ -122,7 +123,7 @@ export function loadFloorMaterial(
   manager: THREE.LoadingManager,
 ): THREE.MeshStandardMaterial {
   const load = (name: string, srgb = false) => {
-    const t = new THREE.TextureLoader(manager).load(`${import.meta.env.BASE_URL}assets/floor/${name}.webp`)
+    const t = new THREE.TextureLoader(manager).load(asset(`floor/${name}.webp`))
     t.wrapS = t.wrapT = THREE.RepeatWrapping
     t.repeat.set(4, 3.2)
     t.anisotropy = 8

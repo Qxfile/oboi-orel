@@ -1,5 +1,6 @@
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { SUNSET, track } from './timeline'
+import { track } from './timeline'
+import type { Timeline } from './timeline'
 
 type Palette = Record<string, number[]>
 
@@ -29,7 +30,7 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t
  * Светлое → тёмное. Не смена палитры ради красоты: в 3D-сцене в этот же
  * момент садится солнце, и HTML просто едет за светом в кадре.
  */
-export function initTheme(): void {
+export function initTheme(timeline: Timeline): void {
   const probe = document.createElement('div')
   probe.className = 'theme-target-evening'
   probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none'
@@ -70,7 +71,7 @@ export function initTheme(): void {
     end: 'bottom bottom',
     scrub: true,
     onUpdate: (self) => {
-      state.t = track(self.progress, SUNSET.from, SUNSET.to)
+      state.t = track(self.progress, timeline.sunset.from, timeline.sunset.to)
       apply()
     },
   })

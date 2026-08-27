@@ -3,6 +3,7 @@ import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js'
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js'
 import { ROOM } from './room'
 import type { Room } from './room'
+import { fullAsset } from '../core/assets'
 
 /**
  * Свет — главный риск всего проекта. Посредственно освещённая 3D-сцена
@@ -75,6 +76,17 @@ export const DEFAULTS: LightParams = {
 export interface Lighting {
   setTimeOfDay(t: number): void
   /**
+   * Запустить дозагрузку вечернего окружения. Вызывается сценой сразу
+   * после её готовности — см. комментарий у loadEvening.
+   */
+  loadEvening(): void
+  /**
+   * Уронить теневую карту вдвое. Ступень адаптивного качества: если
+   * устройство не тянет, кадры дороже плотности тени.
+   * Возвращает false, когда ронять уже некуда.
+   */
+  softenShadows(): boolean
+  /**
    * Макро-акт, 0..1. Поднимает отдельный луч вдоль стены и ведёт его вбок,
    * чтобы блик полз по золоту.
    */
@@ -89,6 +101,8 @@ export function createLighting(
   renderer: THREE.WebGLRenderer,
   room: Room,
   manager: THREE.LoadingManager,
+  /** Урезанный бюджет: мобильное железо */
+  lite = false,
 ): Lighting {
   RectAreaLightUniformsLib.init()
 
@@ -130,10 +144,15 @@ export function createLighting(
   // ── Солнце и тени ─────────────────────────────────────
   const sun = new THREE.DirectionalLight(0xfff4e2, 2.6)
   sun.castShadow = true
-  // 4096 вместо 2048: показ идёт с одного ноутбука, а плотность текселей
-  // теневой карты — половина лечения полос на близком плане. Второй
-  // половиной работает normalBias ниже
-  sun.shadow.mapSize.set(4096, 4096)
+  // 4096 вместо 2048: показ идёт с ноутбука, а плотность текселей теневой
+  // карты — половина лечения полос на близком плане. Второй половиной
+  // работает normalBias ниже.
+  //
+  // На телефоне 1024: карта 4096² — это 64 МБ видеопамяти, а на экране
+  // 390 px тень от окна всё равно размазана радиусом 1.6, и разницы
+  // в плотности не видно нигде
+  const shadowMap = lite ? 1024 : 4096
+  sun.shadow.mapSize.set(shadowMap, shadowMap)
   sun.shadow.camera.near = 1
   sun.shadow.camera.far = 24
   // Рамка теней накрывает комнату с запасом: обрезанная тень выглядит
@@ -169,29 +188,50 @@ export function createLighting(
   let eveningEnv: THREE.Texture | null = null
   let currentEnv: 'day' | 'evening' = 'day'
 
+  // Дневное окружение — часть первого кадра, оно идёт через общий менеджер
+  // и попадает в шкалу прелоадера
   const rgbe = new RGBELoader(manager)
-  const ready = Promise.all([
-    new Promise<void>((res) =>
-      rgbe.load(`${import.meta.env.BASE_URL}assets/hdri/day.hdr`, (tx) => {
-        dayEnv = pmrem.fromEquirectangular(tx).texture
-        tx.dispose()
-        scene.environment = dayEnv
-        // Тот же HDRI идёт фоном. Без фона в оконном проёме видна пустота
-        // рендерера, и окно читается чёрной дырой в стене.
-        // Размытие обязательно: узнаваемый пейзаж за окном перетягивает
-        // на себя внимание, а сцена здесь про стену
-        scene.background = dayEnv
-        res()
-      }),
-    ),
-    new Promise<void>((res) =>
-      rgbe.load(`${import.meta.env.BASE_URL}assets/hdri/evening.hdr`, (tx) => {
+  const ready = new Promise<void>((res) =>
+    rgbe.load(fullAsset('hdri/day.hdr'), (tx) => {
+      dayEnv = pmrem.fromEquirectangular(tx).texture
+      tx.dispose()
+      scene.environment = dayEnv
+      // Тот же HDRI идёт фоном. Без фона в оконном проёме видна пустота
+      // рендерера, и окно читается чёрной дырой в стене.
+      // Размытие обязательно: узнаваемый пейзаж за окном перетягивает
+      // на себя внимание, а сцена здесь про стену
+      scene.background = dayEnv
+      res()
+    }),
+  )
+
+  /**
+   * Вечернее окружение грузится ЛЕНИВО, отдельным загрузчиком мимо
+   * менеджера — 1.4 МБ уходят из первого ожидания.
+   *
+   * Момент выбран не «когда понадобится». Понадобится оно на прогрессе
+   * 0.68, но `PMREMGenerator` на мобильном GPU — это заметная пауза,
+   * и поставить её на начало заката значило бы уронить кадры ровно там,
+   * где человек смотрит, как садится солнце. Поэтому загрузка стартует
+   * сразу за готовностью сцены, то есть в самом начале акта 1: до заката
+   * ещё сотни svh скролла.
+   *
+   * Если вечернее окружение не успело или не пришло вовсе, подмена
+   * в setTimeOfDay просто не случится и сцена доиграет на дневном —
+   * свет и палитра всё равно сядут, они на отдельных источниках.
+   */
+  let eveningStarted = false
+  function loadEvening() {
+    if (eveningStarted) return
+    eveningStarted = true
+    new RGBELoader().load(
+      fullAsset('hdri/evening.hdr'),
+      (tx) => {
         eveningEnv = pmrem.fromEquirectangular(tx).texture
         tx.dispose()
-        res()
-      }),
-    ),
-  ]).then(() => undefined)
+      },
+    )
+  }
 
   // Дневной вид идёт как есть, вечерний уходит в холодный сумрак
   const vistaDay = new THREE.Color(0xffffff)
@@ -291,6 +331,17 @@ export function createLighting(
     params,
     apply,
     ready,
+    loadEvening,
+    softenShadows() {
+      const next = Math.max(512, sun.shadow.mapSize.x / 2)
+      if (next === sun.shadow.mapSize.x) return false
+      sun.shadow.mapSize.set(next, next)
+      // Карту нужно выбросить руками: three пересоздаст её под новый
+      // размер только если старой нет
+      sun.shadow.map?.dispose()
+      sun.shadow.map = null
+      return true
+    },
     setMacro(k: number) {
       macroK = Math.min(1, Math.max(0, k))
       // Тени: числа доводятся по картинке, поэтому живут в параметрах
